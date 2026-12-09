@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeRide GPS Test</title>
+</head>
+<body>
+    <h1>SafeRide GPS Test</h1>
+
+    <button onclick="getLocation()">Get My Location</button>
+
+    <p id="status">Waiting for GPS...</p>
+    <p id="latitude">Latitude: --</p>
+    <p id="longitude">Longitude: --</p>
+
+    <script>
+        function getLocation() {
+            const status = document.getElementById("status");
+
+            if (!navigator.geolocation) {
+                status.textContent = "Geolocation is not supported.";
+                return;
+            }
+
+            status.textContent = "Getting your location...";
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    document.getElementById("latitude").textContent =
+                        "Latitude: " + position.coords.latitude;
+
+                    document.getElementById("longitude").textContent =
+                        "Longitude: " + position.coords.longitude;
+
+                    status.textContent = "GPS location received!";
+                },
+                function(error) {
+                    status.textContent = "GPS Error: " + error.message;
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        }
+    </script>
+</body>
+</html>
