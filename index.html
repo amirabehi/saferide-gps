@@ -4,29 +4,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SafeRide GPS Test</title>
+    <title>SafeRide GPS</title>
 </head>
 <body>
-    <h1>SafeRide GPS Test</h1>
+    <h1>SafeRide GPS Tracking</h1>
 
-    <button onclick="getLocation()">Get My Location</button>
+    <button onclick="startTracking()">Start GPS Tracking</button>
+    <button onclick="stopTracking()">Stop GPS Tracking</button>
 
-    <p id="status">Waiting for GPS...</p>
+    <p id="status">GPS is stopped.</p>
     <p id="latitude">Latitude: --</p>
     <p id="longitude">Longitude: --</p>
+    <p id="accuracy">Accuracy: --</p>
 
     <script>
-        function getLocation() {
-            const status = document.getElementById("status");
+        let watchId = null;
 
+        function startTracking() {
             if (!navigator.geolocation) {
-                status.textContent = "Geolocation is not supported.";
+                document.getElementById("status").textContent =
+                    "GPS is not supported.";
                 return;
             }
 
-            status.textContent = "Getting your location...";
+            if (watchId !== null) return;
 
-            navigator.geolocation.getCurrentPosition(
+            document.getElementById("status").textContent =
+                "Tracking your location...";
+
+            watchId = navigator.geolocation.watchPosition(
                 function(position) {
                     document.getElementById("latitude").textContent =
                         "Latitude: " + position.coords.latitude;
@@ -34,17 +40,32 @@
                     document.getElementById("longitude").textContent =
                         "Longitude: " + position.coords.longitude;
 
-                    status.textContent = "GPS location received!";
+                    document.getElementById("accuracy").textContent =
+                        "Accuracy: " + position.coords.accuracy + " meters";
+
+                    document.getElementById("status").textContent =
+                        "GPS tracking active!";
                 },
                 function(error) {
-                    status.textContent = "GPS Error: " + error.message;
+                    document.getElementById("status").textContent =
+                        "GPS Error: " + error.message;
                 },
                 {
                     enableHighAccuracy: true,
-                    timeout: 15000,
-                    maximumAge: 0
+                    maximumAge: 0,
+                    timeout: 15000
                 }
             );
+        }
+
+        function stopTracking() {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+
+            document.getElementById("status").textContent =
+                "GPS tracking stopped.";
         }
     </script>
 </body>
